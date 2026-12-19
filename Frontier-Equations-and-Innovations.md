@@ -56,7 +56,7 @@ Reproducible CPU proof suites: `verify_frontier_inventions_20261218.py` ([`front
 ### Six Novel Frontier Inventions
 | Mechanism | Core Equation / Principle | Status |
 |---|---|---|
-| **`Spinor-GDN`** | Bilateral $\mathrm{SO}(2)$ gauge-transformed delta-rule (`5.33e-15` FP64 gauge error, `0.0` zero-shock, exact $S_3$ relations) | `QUEUED / RUNNING` (`acct2` rerun after `.unsqueeze(-1)` fix) |
+| **`Spinor-GDN`** | Bilateral $\mathrm{SO}(2)$ gauge-transformed delta-rule (`5.33e-15` FP64 gauge error, `0.0` zero-shock, exact $S_3$ relations) | **`STATE-TRACKING WIN`** (`s3_word_acc = 0.3607 vs 0.2076` std / `0.1965` key-only; LM `p2 = 5.5301 vs 5.5004`, held opt-in) |
 | **`RelPH-SympLoop`** | Relativistic momentum + Cauchy-midpoint overshoot brake $\eta_{\text{brake}} = \frac{0.5\eta}{1+\gamma}$ (`align=+0.9375`, cures period-2 limit cycle) | **`PROMOTED LEG 5`** (`--relph-symploop`, beats baseline `p1..p6`, `-0.0168` at `p6`) |
 | **`DualOT-MoE`** | Entropic OT log-ratio dual router balancing (replaces bang-bang `sign`) | `FALSIFIED / HELD` (`router_p0_tv = 0.7183 vs 0.2861`, regressed `p1..p6`) |
 | **`Adaptive-RegPolar-Muon`** | Load-adaptive Tikhonov damping on low-load 3D MoE experts | `FALSIFIED / HELD` (regressed `p1..p6`, `-6.2%` speed) |

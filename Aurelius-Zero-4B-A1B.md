@@ -33,10 +33,10 @@ From-scratch pretraining campaign for a **4B-class looped hybrid MoE** (`3.457B`
 ## Stage-2 Live Campaign (`4.086B`, `23 → 28` Upcycled, `2026-12-18`)
 
 - **Model**: Upcycled checkpoint preserved at `stage1_upcycled_4b_28exp/model.safetensors` (`28` routed experts, `top-1`, `1` shared expert).
-- **Live Leg 1 (`PID 3012716`)**: Running past step **`505 / 15,259`** (`33.10M` tokens, **`2,130–2,612 tok/s`**, `72.663 GiB` peak).
-  - Step `200`: Parent-router unfreeze succeeded cleanly.
-  - Step `250`: `val_loss = 2.2141` (`k=2`, `lr_scale = 0.50`, `xhc_s23_diff = 0.00207`).
-  - Step `500`: `val_loss = 2.3436` (`k=2`), `val_loss_k1 = 2.5032`, `val_loss_k3 = 2.8102` (`lr_scale = 1.0`, end of warmup, `xhc_s23_diff = 0.0022`).
+- **Stage-2 Leg 1 (`PID 3559626`, relaunched after EOS fix)**:
+  - Pre-fix run reached step **`823 / 15,259`** (`53.94M` tokens, `2,461–2,604 tok/s`, `72.663 GiB` peak): step `200` parent-router unfreeze OK; step `250` `val_loss = 2.2141`; step `500` `val_loss = 2.3436` (`k1=2.5032, k3=2.8102`, warmup end `lr_scale=1.0`); step `750` recovered to **`val_loss = 2.2635`**.
+  - **Step-824 Crash Root Cause & Permanent Fix**: `stage2_v3_stable/train_0001.bin` offset `3,999,648` contained `30,286` consecutive `EOS` tokens, producing `n_docs = 30,287` (`N*HV = 484,592 > 65,535` CUDA `gridY` limit in `chunk_gated_delta_rule_fwd_kernel_h_blockdim64`). Fixed `_build_doc_metadata` to collapse consecutive `EOS` runs (only `EOS -> non-EOS` starts a new doc) + hard `<= 2048` `cu_seqlens` cap (`STEP824_CUDA_REPRO_PASS: n_docs=16, N*HV=256`). Lowered `--ckpt-every` from `2000` to `500`.
+  - Pre-fix logs archived as `leg1_pre_eos_fix_step823.log` and `train_metrics_pre_eos_fix_step823.jsonl`; relaunched cleanly with `gb10_run.sh` + `--ckpt-every 500`.
 - **Curriculum & Throughput**: `k1_to_k2` (`--train-loop-passes 1` Legs 1–4, `2` Legs 5–8; preserves structural 2-pass checkpoint shapes) + `aux_only_fast` (`mtp=0.0, aux_ce=0.10, self_kd=0.0`) + `act_ckpt_frac=0.70` (`2.10×` speedup vs `1,191 tok/s` baseline).
 - **Knapsack Checkpointing (Legs 2–8)**: `--act-ckpt-policy knapsack` (`+729.7 ms/mb`, `+0.86%` projected at `seq_len=4096`).
 - **Leg 5–8 Promotions (`STAGE2_LEG5_PROMOTIONS=1`)**:
